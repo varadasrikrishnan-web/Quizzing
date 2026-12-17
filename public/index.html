@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You know, Generally — World GK Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button id="brand-home-btn" class="brand" type="button" title="Go to Home">
+        <span class="brand-badge">🌍</span>
+        <span class="brand-text">
+          <strong>You know, Generally</strong>
+          <small>World General Knowledge Show</small>
+        </span>
+      </button>
+
+      <nav id="main-nav" class="nav-tabs hidden" aria-label="Primary navigation">
+        <button class="nav-tab active" data-view="play" type="button">🎯 Play</button>
+        <button class="nav-tab" data-view="passport" type="button">🛂 Passport</button>
+        <button class="nav-tab" data-view="leaderboard" type="button">🏆 Leaderboard</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="llm-config-btn" class="pill-btn pill-status" type="button">
+          <span id="llm-dot" class="status-dot warn"></span>
+          <span id="llm-status-label">LLM API Setup</span>
+        </button>
+
+        <div id="user-pill" class="user-pill hidden">
+          <span id="nav-rank-badge" class="rank-emoji">🎒</span>
+          <div class="user-pill-info">
+            <strong id="nav-user-id">@player</strong>
+            <span id="nav-user-points">0 pts</span>
+          </div>
+          <button id="logout-btn" class="icon-btn" type="button" title="Switch User ID">
+            Switch ID
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Toast Banner -->
+    <div id="toast-box" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- VIEW: LOGIN / WELCOME -->
+    <section id="view-login" class="view-section">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">✨ Powered by Live LLM Quizmaster &amp; Grader</div>
+          <h1>How well do you know the world, <span>generally?</span></h1>
+          <p class="hero-lead">
+            Pick any country on Earth. Professor Hoot generates <strong>brand-new General Knowledge questions</strong> every single round and grades your answers with smart feedback, fun facts, and passport points!
+          </p>
+
+          <form id="login-form" class="login-box" autocomplete="off">
+            <label for="user-id-input" class="input-label">
+              Enter your Unique User ID <span class="badge-nopwd">No Password Needed!</span>
+            </label>
+            <div class="login-row">
+              <input
+                id="user-id-input"
+                type="text"
+                minlength="2"
+                maxlength="28"
+                placeholder="e.g. marco_polo or trivia_fox"
+                required
+              />
+              <button type="submit" class="btn btn-primary btn-lg">
+                Start Exploring →
+              </button>
+            </div>
+            <p class="input-hint">
+              New ID? We'll create your traveler passport instantly. Returning? Enter your same ID to restore your points &amp; stamps!
+            </p>
+          </form>
+
+          <div id="recent-users-wrap" class="recent-users hidden">
+            <span class="recent-label">Quick Switch on this device:</span>
+            <div id="recent-users-list" class="recent-chips"></div>
+          </div>
+
+          <div class="feature-strip">
+            <div class="feature-item"><span>🆕</span> Fresh questions every round</div>
+            <div class="feature-item"><span>🧠</span> LLM generation &amp; evaluation</div>
+            <div class="feature-item"><span>🛂</span> Collect 195 country stamps</div>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <div class="art-frame cream-frame">
+            <img src="/images/hero-globe.jpg" alt="Playful world globe surrounded by landmarks and quiz stars" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: PLAY / COUNTRY PICKER -->
+    <section id="view-play" class="view-section hidden">
+      <!-- Player Dashboard Banner -->
+      <div class="player-banner card">
+        <div class="player-mascot">
+          <img src="/images/mascot-guide.jpg" alt="Professor Hoot trivia mascot" />
+        </div>
+        <div class="player-summary">
+          <div class="player-headline">
+            <div>
+              <span class="rank-pill" id="dash-rank-pill">🎒 Curious Tourist</span>
+              <h2>Ready for your next stamp, <span id="dash-user-id">@player</span>?</h2>
+            </div>
+            <button id="spin-globe-btn" class="btn btn-secondary" type="button">
+              🎲 Spin the Globe!
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile gold">
+              <span class="stat-value" id="stat-points">0</span>
+              <span class="stat-label">Total Points</span>
+            </div>
+            <div class="stat-tile teal">
+              <span class="stat-value" id="stat-stamps">0</span>
+              <span class="stat-label">Countries Stamped</span>
+            </div>
+            <div class="stat-tile coral">
+              <span class="stat-value" id="stat-quizzes">0</span>
+              <span class="stat-label">Quizzes Played</span>
+            </div>
+            <div class="stat-tile indigo">
+              <span class="stat-value" id="stat-streak">0 🔥</span>
+              <span class="stat-label">Win Streak</span>
+            </div>
+          </div>
+
+          <div class="rank-progress-wrap">
+            <div class="rank-progress-meta">
+              <span id="rank-progress-text">0 / 500 pts to Daytripper</span>
+              <span id="stat-accuracy">Accuracy: 0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="rank-progress-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Country Picker & Launch Panel -->
+      <div class="play-grid">
+        <div class="card country-picker-card">
+          <div class="section-head">
+            <div>
+              <h3>1. Choose a Destination Country</h3>
+              <p class="muted">Play a new country for a +50 Passport Stamp bonus, or revisit favorites for brand-new questions!</p>
+            </div>
+          </div>
+
+          <div class="picker-controls">
+            <input
+              id="country-search"
+              type="search"
+              placeholder="🔍 Search 195 countries (e.g., Japan, Egypt, Peru...)"
+            />
+            <div id="region-filters" class="region-pills">
+              <button class="chip active" data-region="All" type="button">All</button>
+              <button class="chip" data-region="Asia" type="button">Asia</button>
+              <button class="chip" data-region="Europe" type="button">Europe</button>
+              <button class="chip" data-region="Americas" type="button">Americas</button>
+              <button class="chip" data-region="Africa" type="button">Africa</button>
+              <button class="chip" data-region="Oceania" type="button">Oceania</button>
+            </div>
+          </div>
+
+          <div class="popular-bar">
+            <span class="popular-label">Popular:</span>
+            <div id="popular-countries" class="popular-chips"></div>
+          </div>
+
+          <div id="countries-grid" class="countries-grid" role="listbox" aria-label="Countries"></div>
+        </div>
+
+        <aside class="card launch-card">
+          <h3>2. Quiz Flight Plan</h3>
+
+          <div id="selected-country-box" class="selected-country-box empty">
+            <p class="muted">Select any country on the left or click <strong>Spin the Globe</strong>!</p>
+          </div>
+
+          <div class="config-group">
+            <label class="input-label">Difficulty &amp; Point Multiplier</label>
+            <div class="segmented" id="difficulty-selector">
+              <button type="button" class="seg-btn" data-val="explorer">
+                <strong>Explorer</strong>
+                <small>1.0x pts</small>
+              </button>
+              <button type="button" class="seg-btn active" data-val="globetrotter">
+                <strong>Globetrotter</strong>
+                <small>1.25x pts</small>
+              </button>
+              <button type="button" class="seg-btn" data-val="mastermind">
+                <strong>Mastermind</strong>
+                <small>1.5x pts</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-row">
+            <div class="config-group">
+              <label for="question-count" class="input-label">Questions</label>
+              <select id="question-count" class="select-input">
+                <option value="3">3 Questions (Quick Hop)</option>
+                <option value="5" selected>5 Questions (Classic)</option>
+                <option value="8">8 Questions (Grand Tour)</option>
+              </select>
+            </div>
+
+            <div class="config-group">
+              <label for="question-style" class="input-label">Format</label>
+              <select id="question-style" class="select-input">
+                <option value="mixed" selected>Mixed (MCQ + Short Answer)</option>
+                <option value="mcq">Multiple Choice Only</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="start-quiz-btn" class="btn btn-primary btn-lg btn-block" type="button" disabled>
+            Generate Quiz with LLM ✨
+          </button>
+
+          <p id="llm-warning-inline" class="inline-note hidden">
+            ⚠️ No LLM API key detected yet. <button id="inline-setup-btn" class="link-btn" type="button">Configure API key</button> to generate quizzes.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW: LOADING QUIZ -->
+    <section id="view-loading" class="view-section hidden">
+      <div class="card loading-card">
+        <img src="/images/mascot-guide.jpg" alt="Professor Hoot preparing questions" class="loading-mascot" />
+        <div class="spinner"></div>
+        <h2 id="loading-title">Crafting fresh trivia...</h2>
+        <p id="loading-subtitle" class="muted">Professor Hoot is consulting the LLM for brand-new General Knowledge questions.</p>
+      </div>
+    </section>
+
+    <!-- VIEW: ACTIVE QUIZ -->
+    <section id="view-quiz" class="view-section hidden">
+      <div class="card quiz-header-card">
+        <div class="quiz-meta-left">
+          <span id="quiz-country-badge" class="country-pill">🇯🇵 Japan</span>
+          <span id="quiz-difficulty-badge" class="meta-pill">Globetrotter</span>
+          <span id="quiz-provider-badge" class="meta-pill subtle">LLM</span>
+        </div>
+        <div class="quiz-progress-text" id="quiz-progress-text">Question 1 of 5</div>
+      </div>
+
+      <div class="quiz-progress-bar-wrap">
+        <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 20%"></div>
+      </div>
+
+      <div id="quiz-intro-banner" class="hoot-banner">
+        <img src="/images/mascot-guide.jpg" alt="Professor Hoot" />
+        <p id="quiz-country-intro"></p>
+      </div>
+
+      <div class="card question-card">
+        <div class="question-top">
+          <span id="q-category-pill" class="category-pill">Geography</span>
+          <span id="q-type-pill" class="type-pill">Multiple Choice</span>
+        </div>
+
+        <h2 id="q-text" class="question-text"></h2>
+
+        <div id="q-mcq-options" class="options-grid"></div>
+
+        <div id="q-short-wrap" class="short-answer-wrap hidden">
+          <input
+            id="q-short-input"
+            type="text"
+            class="short-input"
+            placeholder="Type your answer here (Professor Hoot grades smartly!)..."
+          />
+          <div class="hint-row">
+            <button id="q-hint-btn" class="link-btn" type="button">💡 Show a Hint</button>
+            <span id="q-hint-text" class="hint-text hidden"></span>
+          </div>
+        </div>
+
+        <div class="question-nav">
+          <button id="prev-q-btn" class="btn btn-ghost" type="button">← Previous</button>
+          <div id="question-dots" class="question-dots"></div>
+          <button id="next-q-btn" class="btn btn-secondary" type="button">Next →</button>
+          <button id="submit-quiz-btn" class="btn btn-primary hidden" type="button">
+            Submit for LLM Evaluation 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULTS -->
+    <section id="view-results" class="view-section hidden">
+      <div class="card results-hero">
+        <div class="results-art">
+          <img src="/images/trophy-passport.jpg" alt="Trophy and stamped passport" />
+        </div>
+        <div class="results-summary">
+          <div class="results-badges">
+            <span id="res-country-pill" class="country-pill"></span>
+            <span id="res-new-stamp-pill" class="stamp-earned-pill hidden">🎉 NEW PASSPORT STAMP! +50 pts</span>
+          </div>
+          <h2 id="res-score-headline">You scored 4 / 5!</h2>
+          <div class="points-awarded-banner">
+            <span>Points Earned</span>
+            <strong id="res-total-points">+525 pts</strong>
+          </div>
+          <div id="res-points-breakdown" class="breakdown-chips"></div>
+
+          <div class="hoot-verdict">
+            <strong>🦉 Professor Hoot's Verdict:</strong>
+            <p id="res-host-summary"></p>
+          </div>
+
+          <div class="results-actions">
+            <button id="replay-same-btn" class="btn btn-primary" type="button">
+              🔄 Play This Country Again (New Questions!)
+            </button>
+            <button id="pick-another-btn" class="btn btn-secondary" type="button">
+              🌍 Pick Another Country
+            </button>
+            <button id="view-passport-btn" class="btn btn-ghost" type="button">
+              🛂 View Passport
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-list" id="res-review-list"></div>
+    </section>
+
+    <!-- VIEW: PASSPORT & HISTORY -->
+    <section id="view-passport" class="view-section hidden">
+      <div class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>🛂 Traveler Passport</h2>
+            <p class="muted">Every country you conquer earns an official stamp in your passport.</p>
+          </div>
+          <button id="passport-play-btn" class="btn btn-primary" type="button">Explore More Countries →</button>
+        </div>
+        <div id="stamps-grid" class="stamps-grid"></div>
+      </div>
+
+      <div class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>📜 Recent Quiz Log</h2>
+            <p class="muted">Your completed quizzes and awarded points.</p>
+          </div>
+        </div>
+        <div id="history-table-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: LEADERBOARD -->
+    <section id="view-leaderboard" class="view-section hidden">
+      <div class="card section-card">
+        <div class="section-head">
+          <div>
+            <h2>🏆 Global Leaderboard</h2>
+            <p class="muted">Top explorers ranked by total trivia points earned across the world.</p>
+          </div>
+          <button id="refresh-lb-btn" class="btn btn-ghost" type="button">↻ Refresh</button>
+        </div>
+        <div id="leaderboard-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: LLM API SETUP -->
+  <div id="llm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="llm-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="llm-modal-title">🔌 LLM API Configuration</h3>
+        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted">
+        Configure which LLM generates and evaluates your country quizzes. Keys stay on your local server in memory (or set them permanently in <code>.env</code>).
+      </p>
+
+      <form id="llm-config-form" class="modal-form">
+        <div class="config-group">
+          <label for="cfg-provider" class="input-label">LLM Provider</label>
+          <select id="cfg-provider" class="select-input">
+            <option value="gemini">Google Gemini (gemini-3.5-flash)</option>
+            <option value="openai">OpenAI / Compatible (gpt-4o-mini, Groq, Ollama)</option>
+            <option value="anthropic">Anthropic Claude (claude-3-5-haiku-latest)</option>
+          </select>
+        </div>
+
+        <div class="config-group">
+          <label for="cfg-apikey" class="input-label">API Key</label>
+          <input
+            id="cfg-apikey"
+            type="password"
+            placeholder="Paste your API key (leave blank to keep existing key)"
+            autocomplete="off"
+          />
+          <small id="cfg-existing-hint" class="muted"></small>
+        </div>
+
+        <div class="config-row">
+          <div class="config-group">
+            <label for="cfg-model" class="input-label">Model Override (Optional)</label>
+            <input id="cfg-model" type="text" placeholder="e.g. gemini-3.5-flash" />
+          </div>
+          <div class="config-group">
+            <label for="cfg-baseurl" class="input-label">Base URL (Leave blank for OpenAI)</label>
+            <input id="cfg-baseurl" type="text" placeholder="Blank for OpenAI, or http://localhost:11434/v1" />
+          </div>
+        </div>
+
+        <div id="cfg-test-result" class="cfg-feedback hidden"></div>
+
+        <div class="modal-actions">
+          <button id="cfg-save-btn" class="btn btn-secondary" type="submit">Save Config</button>
+          <button id="cfg-test-btn" class="btn btn-primary" type="button">Save &amp; Test Connection ⚡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

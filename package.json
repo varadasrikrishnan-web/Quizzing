@@ -1,0 +1,26 @@
+{
+  "name": "you-know-generally",
+  "version": "1.0.0",
+  "description": "You know, Generally — A full-stack country-themed General Knowledge quiz powered by LLM generation & evaluation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "quiz",
+    "trivia",
+    "llm",
+    "general-knowledge",
+    "full-stack"
+  ],
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}
